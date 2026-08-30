@@ -1,0 +1,85 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--bg-elevated, #0a0a0a);
+  border-inline-end: 1px solid var(--border-default);
+  min-height: 100vh;
+  position: sticky;
+  inset-block: 0;
+  width: 16rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brandKicker {
+  font-size: var(--text-tiny, 0.7rem);
+  color: var(--accent, #ff4d55);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.brandTitle {
+  font-size: var(--text-h3, 1.25rem);
+}
+
+.nav {
+  flex: 1;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.item {
+  margin: 0;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background var(--motion-fast, 140ms) ease;
+}
+
+.link:hover {
+  background: var(--bg-section);
+  color: var(--text-primary);
+}
+
+.linkLabel {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.linkDescription {
+  font-size: var(--text-small, 0.85rem);
+  color: var(--text-muted);
+}
+
+.footer {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: var(--text-tiny, 0.7rem);
+  color: var(--text-muted);
+  background: var(--bg-section);
+  border-radius: var(--radius-sm, 6px);
+}

@@ -1,0 +1,77 @@
+{
+  "_meta": {
+    "source_url": "https://www.linkedin.com/in/mohammed-al-adeeb",
+    "fetched_at": "2026-08-30T22:51:00Z",
+    "method": "public-only HTTP GET (curl) + web_search fallbacks (Google, Bing, DuckDuckGo, Brave, Wayback)",
+    "auth_used": false,
+    "overall_confidence": "low",
+    "access_status": "blocked",
+    "access_details": "LinkedIn returned HTTP 999 with a redirect to /authwall for the canonical profile URL. The Voyager public-API endpoints (voyager/api/identity/profiles/...) returned HTTP 403 CSRF check failed. No Wayback Machine snapshots exist for this vanity URL. Google, Bing, DuckDuckGo, and Brave searches for 'mohammed al-adeeb' on linkedin.com returned zero results for this vanity slug.",
+    "public_vs_hidden": {
+      "publicly_visible_without_login": [],
+      "requires_login_or_paywall": [
+        "name",
+        "headline",
+        "location",
+        "summary / about",
+        "experience entries (title, company, dates, description)",
+        "education entries",
+        "certifications",
+        "languages",
+        "skills"
+      ]
+    },
+    "disambiguation_note": "A different publicly indexed LinkedIn profile, https://sa.linkedin.com/in/al-adeeb-m (linkedin.com/in/al-adeeb-m), belongs to a 'Mohammed Al-Adeeb - General Manager - Sheba Crown Ltd.' This profile was NOT scraped because (a) it is a different person than the subject of this research, and (b) the task explicitly forbids scraping beyond the one URL and crawling additional profiles. It is mentioned here only to document that the given vanity URL does not surface any publicly indexable profile."
+  },
+  "name": null,
+  "headline": null,
+  "location": null,
+  "summary": null,
+  "experience": [],
+  "education": [],
+  "certifications": [],
+  "languages": [],
+  "skills": [],
+  "specMatch": [
+    {
+      "item": "IT Technical Support at WEPS (Sep 2024 - Dec 2024)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible. Spec entry unverifiable from public sources."
+    },
+    {
+      "item": "Software Analysis & Design at WEPS (Jan 2025 - Mar 2025)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible."
+    },
+    {
+      "item": "Digital Marketing / Growth at WEPS (Mar 2025 - Jun 2025)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible."
+    },
+    {
+      "item": "Marketing Team Lead at WEPS (Jun 2025 - Sep 2025)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible."
+    },
+    {
+      "item": "WEPS Shipping Calculator Development at WEPS (Sep 2025 - Dec 2025)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible."
+    },
+    {
+      "item": "Software Engineering at WEPS (Late 2025 / Early 2026 - Mar 2026)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible. Spec itself flags this date as needing confirmation."
+    },
+    {
+      "item": "CTO at WEPS (Mar 2026 - Present)",
+      "confirmed": false,
+      "notes": "LinkedIn page is authwalled. No public content visible."
+    },
+    {
+      "item": "Bachelor's Degree in Information Technology - Al-Hikma University - Graduation 2024",
+      "confirmed": false,
+      "notes": "LinkedIn education section requires login. Not publicly verifiable."
+    }
+  ]
+}

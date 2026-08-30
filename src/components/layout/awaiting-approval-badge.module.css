@@ -1,0 +1,70 @@
+/* AwaitingApprovalBadge — design tokens lifted from DESIGN_SYSTEM.md §3/§4.
+ * Subtle red accent on dark surface; never louder than the headline. */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 77, 85, 0.4);
+  background: rgba(255, 77, 85, 0.08);
+  color: var(--accent, #ff4d55);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge[data-tone="section"] {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background: rgba(255, 77, 85, 0.12);
+  border-color: rgba(255, 77, 85, 0.55);
+}
+
+.badge[data-tone="muted"] {
+  border-color: rgba(255, 77, 85, 0.25);
+  background: transparent;
+  color: var(--accent-muted, #f29ba0);
+}
+
+.dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.badge[data-tone="section"] .dot {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.label {
+  display: inline-block;
+}
+
+/* TemporaryBadge — amber tint so reviewers can distinguish it from the
+ * "Awaiting approval" red badge. Both badges share the structural CSS
+ * above; only the colour shifts here. */
+
+.temporary {
+  border-color: rgba(255, 184, 0, 0.4);
+  background: rgba(255, 184, 0, 0.08);
+  color: #ffb800;
+}
+
+.temporary[data-tone="section"] {
+  border-color: rgba(255, 184, 0, 0.55);
+  background: rgba(255, 184, 0, 0.12);
+}
+
+.temporary[data-tone="muted"] {
+  border-color: rgba(255, 184, 0, 0.25);
+  background: transparent;
+  color: #f3c977;
+}

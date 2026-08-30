@@ -1,0 +1,35 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.copy {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  max-width: 70ch;
+}
+
+.copy code {
+  font-family: var(--font-mono);
+  background: var(--bg-section);
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-xs, 4px);
+  color: var(--text-primary);
+}
+
+.tagline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}

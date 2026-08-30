@@ -1,0 +1,9 @@
+.placeholder {
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-section);
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+}

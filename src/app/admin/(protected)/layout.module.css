@@ -1,0 +1,40 @@
+.shell {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-height: 100vh;
+  background: var(--bg-base, #070707);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.skipLink {
+  position: absolute;
+  inset-inline-start: -10000px;
+  inset-block-start: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--accent, #ff4d55);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  z-index: 1000;
+}
+
+.skipLink:focus {
+  inset-inline-start: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+}
