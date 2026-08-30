@@ -1,0 +1,535 @@
+// Personal 3D Portfolio V1 — Database Schema
+// Source of truth: DATABASE.md
+// Prisma version: 7.10.0
+//
+// Conventions:
+// - All identifiers are UUIDs (`@db.Uuid`, `@default(uuid())`).
+// - All operational timestamps use `timestamptz(3)` and are stored in UTC.
+// - Slugs and emails use `citext` for case-insensitive uniqueness.
+// - Rich content (TipTap JSON) is stored as `jsonb`.
+// - Table names are `snake_case` via `@@map`; column names via `@map`.
+// - `search_vector` is managed entirely in migration SQL (see 20260830120100_constraints_indexes_search).
+//   Prisma keeps it as an Unsupported shadow so client queries won't try to write to it.
+// - In Prisma 7, datasource.url lives in `prisma.config.ts`, not in this file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =========================================================================
+// Enums (12)
+// =========================================================================
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ExperienceKey {
+  EDUCATION   @map("education")
+  SUPPORT     @map("support")
+  ANALYSIS    @map("analysis")
+  GROWTH      @map("growth")
+  LEADERSHIP  @map("leadership")
+  CALCULATOR  @map("calculator")
+  ENGINEERING @map("engineering")
+  CTO         @map("cto")
+}
+
+enum ContactStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum MediaState {
+  ACTIVE
+  PENDING_DELETE
+  DELETED
+}
+
+enum MediaOwnerType {
+  POST
+  PROJECT
+  EXPERIENCE
+  SITE_SETTINGS
+}
+
+enum AnalyticsEventType {
+  PAGE_VIEW
+}
+
+enum SocialPlatform {
+  LINKEDIN
+  GITHUB
+  X
+  YOUTUBE
+  EMAIL
+  OTHER
+}
+
+enum RevalidationEntityType {
+  POST
+  PROJECT
+  CATEGORY
+  TAG
+  EXPERIENCE
+  SITE_SETTINGS
+  SOCIAL_LINK
+}
+
+enum RevalidationStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+// =========================================================================
+// Models (20)
+// =========================================================================
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  adminKey          String    @unique @default("ADMIN") @db.VarChar(16)
+  email             String    @unique @db.Citext
+  passwordHash      String    @db.VarChar(255)
+  name              String    @db.VarChar(120)
+  tokenVersion      Int       @default(1)
+  passwordChangedAt DateTime  @default(now()) @db.Timestamptz(3)
+  lastLoginAt       DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+
+  posts Post[]
+
+  @@map("users")
+}
+
+model Post {
+  id                   String     @id @default(uuid()) @db.Uuid
+  title                String     @db.VarChar(180)
+  slug                 String     @unique @db.Citext
+  excerpt              String     @db.VarChar(500)
+  content              Json       @db.JsonB
+  searchText           String     @default("") @map("search_text")
+  contentSchemaVersion Int        @default(1) @db.SmallInt
+  status               PostStatus @default(DRAFT)
+  featured             Boolean    @default(false)
+  readingTimeMinutes   Int        @default(1) @db.SmallInt
+  seoTitle             String?    @db.VarChar(70)
+  seoDescription       String?    @db.VarChar(170)
+  canonicalUrl         String?    @db.VarChar(2048)
+  noIndex              Boolean    @default(false)
+  publishedAt          DateTime?  @db.Timestamptz(3)
+  createdAt            DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime   @updatedAt @db.Timestamptz(3)
+
+  authorId      String  @db.Uuid
+  categoryId    String? @db.Uuid
+  coverImageId  String? @db.Uuid
+  ogImageId     String? @db.Uuid
+
+  author     User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverImage Media?    @relation("PostCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  ogImage    Media?    @relation("PostOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  tags       PostTag[]
+
+  // Search vector is created and maintained entirely in migration SQL.
+  // Prisma keeps it as an Unsupported shadow so client queries won't try to write to it.
+  searchVector Unsupported("tsvector")? @map("search_vector")
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([featured, status, publishedAt(sort: Desc)])
+  @@index([categoryId, status, publishedAt(sort: Desc)])
+  @@index([authorId])
+  @@index([coverImageId])
+  @@index([ogImageId])
+  @@map("posts")
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.Citext
+  slug        String   @unique @db.Citext
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  posts Post[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.Citext
+  slug      String   @unique @db.Citext
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  posts PostTag[]
+
+  @@map("tags")
+}
+
+model PostTag {
+  postId    String   @db.Uuid
+  tagId     String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId, postId])
+  @@map("post_tags")
+}
+
+model Project {
+  id                   String        @id @default(uuid()) @db.Uuid
+  title                String        @db.VarChar(180)
+  slug                 String        @unique @db.Citext
+  shortDescription     String        @db.VarChar(500)
+  problem              Json?         @db.JsonB
+  context              Json?         @db.JsonB
+  role                 Json?         @db.JsonB
+  solution             Json?         @db.JsonB
+  architecture         Json?         @db.JsonB
+  challenges           Json?         @db.JsonB
+  outcome              Json?         @db.JsonB
+  contentSchemaVersion Int           @default(1) @db.SmallInt
+  status               ProjectStatus @default(DRAFT)
+  featured             Boolean       @default(false)
+  sortOrder            Int           @default(0) @db.SmallInt
+  seoTitle             String?       @db.VarChar(70)
+  seoDescription       String?       @db.VarChar(170)
+  canonicalUrl         String?       @db.VarChar(2048)
+  noIndex              Boolean       @default(false)
+  publishedAt          DateTime?     @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+
+  coverImageId String? @db.Uuid
+  ogImageId    String? @db.Uuid
+
+  coverImage   Media?              @relation("ProjectCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  ogImage      Media?              @relation("ProjectOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  technologies ProjectTechnology[]
+  media        ProjectMedia[]
+  links        ProjectLink[]
+
+  @@index([status, sortOrder, publishedAt(sort: Desc)])
+  @@index([featured, status, sortOrder])
+  @@index([coverImageId])
+  @@index([ogImageId])
+  @@map("projects")
+}
+
+model Technology {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.Citext
+  slug      String   @unique @db.Citext
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  projects ProjectTechnology[]
+
+  @@map("technologies")
+}
+
+model ProjectTechnology {
+  projectId    String @db.Uuid
+  technologyId String @db.Uuid
+  sortOrder    Int    @default(0) @db.SmallInt
+
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Restrict)
+
+  @@id([projectId, technologyId])
+  @@index([projectId, sortOrder])
+  @@index([technologyId, projectId])
+  @@map("project_technologies")
+}
+
+model ProjectMedia {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @db.Uuid
+  mediaId   String   @db.Uuid
+  role      String   @db.VarChar(40)
+  caption   String?  @db.VarChar(500)
+  sortOrder Int      @default(0) @db.SmallInt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, mediaId, role])
+  @@unique([projectId, sortOrder])
+  @@index([mediaId])
+  @@map("project_media")
+}
+
+model ProjectLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @db.Uuid
+  label     String   @db.VarChar(100)
+  url       String   @db.VarChar(2048)
+  kind      String   @default("OTHER") @db.VarChar(32)
+  sortOrder Int      @default(0) @db.SmallInt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, sortOrder])
+  @@index([projectId, kind])
+  @@map("project_links")
+}
+
+model Experience {
+  id                   String        @id @default(uuid()) @db.Uuid
+  experienceKey        ExperienceKey @unique
+  title                String        @db.VarChar(160)
+  organization         String?       @db.VarChar(160)
+  startYear            Int?          @db.SmallInt
+  startMonth           Int?          @db.SmallInt
+  endYear              Int?          @db.SmallInt
+  endMonth             Int?          @db.SmallInt
+  isCurrent            Boolean       @default(false)
+  dateLabel            String?       @db.VarChar(80)
+  summary              String        @db.VarChar(700)
+  storyMessage         String?       @db.VarChar(700)
+  content              Json          @db.JsonB
+  contentSchemaVersion Int           @default(1) @db.SmallInt
+  sortOrder            Int           @unique @db.SmallInt
+  isVisible            Boolean       @default(true)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([isVisible, sortOrder])
+  @@map("experiences")
+}
+
+model SkillGroup {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.Citext
+  slug        String   @unique @db.Citext
+  description String?  @db.VarChar(300)
+  sortOrder   Int      @unique @db.SmallInt
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  skills Skill[]
+
+  @@index([isVisible, sortOrder])
+  @@map("skill_groups")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(120)
+  description String?  @db.VarChar(300)
+  sortOrder   Int      @default(0) @db.SmallInt
+  isVisible   Boolean  @default(true)
+  groupId     String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  group SkillGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, name])
+  @@unique([groupId, sortOrder])
+  @@index([groupId, isVisible, sortOrder])
+  @@map("skills")
+}
+
+model ContactMessage {
+  id                    String             @id @default(uuid()) @db.Uuid
+  name                  String             @db.VarChar(120)
+  email                 String             @db.Citext
+  phone                 String?            @db.VarChar(40)
+  company               String?            @db.VarChar(160)
+  subject               String             @db.VarChar(200)
+  message               String
+  serviceInterest       String?            @db.VarChar(120)
+  status                ContactStatus      @default(UNREAD)
+  readAt                DateTime?          @db.Timestamptz(3)
+  archivedAt            DateTime?          @db.Timestamptz(3)
+  notificationStatus    NotificationStatus @default(PENDING)
+  notificationAttempts  Int                @default(0) @db.SmallInt
+  notificationSentAt    DateTime?          @db.Timestamptz(3)
+  notificationLastTried DateTime?          @db.Timestamptz(3)
+  notificationNextTryAt DateTime?          @db.Timestamptz(3)
+  notificationErrorCode String?            @db.VarChar(80)
+  createdAt             DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([notificationStatus, notificationNextTryAt])
+  @@index([email])
+  @@map("contact_messages")
+}
+
+model Media {
+  id             String     @id @default(uuid()) @db.Uuid
+  storageKey     String     @unique @db.VarChar(1024)
+  url            String     @db.VarChar(2048)
+  kind           MediaKind
+  state          MediaState @default(ACTIVE)
+  mimeType       String     @db.VarChar(120)
+  fileName       String     @db.VarChar(255)
+  sizeBytes      BigInt
+  checksumSha256 String?    @db.Char(64)
+  alt            String?    @db.VarChar(300)
+  width          Int?
+  height         Int?
+  durationMs     Int?
+  metadata       Json?      @db.JsonB
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+  deleteAfter    DateTime?  @db.Timestamptz(3)
+  deletedAt      DateTime?  @db.Timestamptz(3)
+
+  postCovers      Post[]         @relation("PostCover")
+  postOgImages    Post[]         @relation("PostOgImage")
+  projectCovers   Project[]      @relation("ProjectCover")
+  projectOgImages Project[]      @relation("ProjectOgImage")
+  projectMedia    ProjectMedia[]
+  settingsOg      SiteSettings[] @relation("SiteDefaultOg")
+  settingsPortrait SiteSettings[] @relation("SitePortrait")
+  usages          MediaUsage[]
+
+  @@index([state, createdAt(sort: Desc)])
+  @@index([checksumSha256])
+  @@index([deleteAfter])
+  @@map("media")
+}
+
+model MediaUsage {
+  id        String         @id @default(uuid()) @db.Uuid
+  mediaId   String         @db.Uuid
+  ownerType MediaOwnerType
+  ownerKey  String         @db.VarChar(64)
+  field     String         @db.VarChar(80)
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3)
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([mediaId, ownerType, ownerKey, field])
+  @@index([ownerType, ownerKey])
+  @@map("media_usages")
+}
+
+model AnalyticsEvent {
+  id            String             @id @default(uuid()) @db.Uuid
+  eventType     AnalyticsEventType @default(PAGE_VIEW)
+  sessionIdHash String             @db.Char(64)
+  path          String             @db.VarChar(1024)
+  referrerHost  String?            @db.VarChar(253)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([path, createdAt(sort: Desc)])
+  @@index([sessionIdHash, createdAt(sort: Desc)])
+  @@map("analytics_events")
+}
+
+model SiteSettings {
+  key                    String   @id @default("SITE") @db.VarChar(16)
+  siteName               String?  @db.VarChar(120)
+  siteDescription        String?  @db.VarChar(300)
+  ownerName              String?  @db.VarChar(120)
+  currentRole            String?  @db.VarChar(180)
+  heroTitle              String?  @db.VarChar(180)
+  heroSubtitle           String?  @db.VarChar(500)
+  heroPrimaryCtaLabel    String?  @db.VarChar(80)
+  heroPrimaryCtaHref     String?  @db.VarChar(2048)
+  heroSecondaryCtaLabel  String?  @db.VarChar(80)
+  heroSecondaryCtaHref   String?  @db.VarChar(2048)
+  shortBio               String?  @db.VarChar(1200)
+  professionalPhilosophy Json?    @db.JsonB
+  productApproach        Json?    @db.JsonB
+  whatICareAbout         Json?    @db.JsonB
+  aboutSchemaVersion     Int      @default(1) @db.SmallInt
+  contactEmail           String?  @db.Citext
+  portraitMediaId        String?  @db.Uuid
+  defaultSeoTitle        String?  @db.VarChar(70)
+  defaultSeoDescription  String?  @db.VarChar(170)
+  defaultOgImageId       String?  @db.Uuid
+  createdAt              DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(3)
+
+  portrait       Media?       @relation("SitePortrait", fields: [portraitMediaId], references: [id], onDelete: SetNull)
+  defaultOgImage Media?       @relation("SiteDefaultOg", fields: [defaultOgImageId], references: [id], onDelete: SetNull)
+  socialLinks    SocialLink[]
+
+  @@index([portraitMediaId])
+  @@index([defaultOgImageId])
+  @@map("site_settings")
+}
+
+model SocialLink {
+  id          String         @id @default(uuid()) @db.Uuid
+  settingsKey String         @db.VarChar(16)
+  platform    SocialPlatform
+  label       String         @db.VarChar(80)
+  url         String         @db.VarChar(2048)
+  sortOrder   Int            @default(0) @db.SmallInt
+  isVisible   Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+
+  settings SiteSettings @relation(fields: [settingsKey], references: [key], onDelete: Cascade)
+
+  @@unique([settingsKey, platform, url])
+  @@unique([settingsKey, sortOrder])
+  @@index([settingsKey, isVisible, sortOrder])
+  @@map("social_links")
+}
+
+model RevalidationJob {
+  id            String                 @id @default(uuid()) @db.Uuid
+  entityType    RevalidationEntityType
+  entityKey     String                 @db.VarChar(160)
+  entityVersion DateTime               @db.Timestamptz(3)
+  payload       Json                   @db.JsonB
+  status        RevalidationStatus     @default(PENDING)
+  attempts      Int                    @default(0) @db.SmallInt
+  availableAt   DateTime               @default(now()) @db.Timestamptz(3)
+  lockedAt      DateTime?              @db.Timestamptz(3)
+  completedAt   DateTime?              @db.Timestamptz(3)
+  lastErrorCode String?                @db.VarChar(80)
+  createdAt     DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @db.Timestamptz(3)
+
+  @@unique([entityType, entityKey, entityVersion])
+  @@index([status, availableAt, createdAt])
+  @@map("revalidation_jobs")
+}
