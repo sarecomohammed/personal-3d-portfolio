@@ -1,0 +1,68 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  resize: vertical;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    background var(--motion-fast) var(--ease-standard);
+}
+
+.field[data-size="admin"] .textarea {
+  font-size: var(--text-small);
+}
+
+.textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.textarea:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.textarea:focus-visible {
+  border-color: var(--focus-ring);
+  outline: none;
+}
+
+.textarea:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+  background: var(--bg-section);
+}
+
+.field[data-invalid] .textarea,
+.textarea.invalid {
+  border-color: var(--danger);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--danger);
+}

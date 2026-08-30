@@ -1,0 +1,128 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+
+.button:disabled,
+.button[data-loading] {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.sizeSm {
+  height: 36px;
+  padding-inline: var(--space-4);
+  font-size: var(--text-small);
+}
+
+.sizeMd {
+  height: var(--tap-public);
+  padding-inline: var(--space-6);
+  font-size: var(--text-body);
+}
+
+.sizeLg {
+  height: 56px;
+  padding-inline: var(--space-8);
+  font-size: var(--text-body-lg);
+}
+
+.primary {
+  background: var(--action-fill);
+  color: #fff;
+}
+.primary:hover:not(:disabled):not([data-loading]) {
+  background: var(--action-fill-hover);
+}
+.primary:active:not(:disabled):not([data-loading]) {
+  background: var(--action-fill-pressed);
+  transform: translateY(1px);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.secondary:hover:not(:disabled):not([data-loading]) {
+  background: var(--bg-surface-hover);
+}
+
+.text {
+  background: transparent;
+  color: var(--accent-readable);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-xs);
+}
+.text:hover:not(:disabled):not([data-loading]) {
+  color: var(--text-primary);
+}
+
+.destructive {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--border-strong);
+}
+.destructive:hover:not(:disabled):not([data-loading]) {
+  background: var(--color-red-alpha-08);
+  border-color: var(--danger);
+}
+
+.block {
+  width: 100%;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 720ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .spinner {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,20 @@
+.placeholder {
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-section);
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+}
+
+.example {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+.exampleLink {
+  color: var(--accent-readable);
+  font-family: var(--font-mono);
+}

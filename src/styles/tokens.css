@@ -1,0 +1,153 @@
+/*
+ * Design tokens — mirrored from DESIGN_SYSTEM.md (§3, §4, §5, §5.4, §5.5, §6, §12.2).
+ * Single source of truth for both public and admin surfaces. Tokens are
+ * exposed via CSS variables and read in component CSS modules / globals.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Foundation */
+  --color-ink-950: #070707; /* page canvas */
+  --color-ink-900: #0b0b0b; /* chapter alternation */
+  --color-ink-850: #0f0f0f; /* admin sidebar */
+  --color-ink-800: #121212; /* raised functional surface */
+  --color-ink-750: #171717; /* hover/selected neutral */
+  --color-ink-700: #1d1d1d; /* pressed surface */
+
+  /* Text */
+  --color-paper-100: #f2f2f0; /* primary text */
+  --color-paper-300: #d3d3cf; /* article lead / strong secondary */
+  --color-paper-500: #b7b7b2; /* secondary text */
+  --color-paper-650: #8c8c87; /* metadata; passes AA on canvas */
+  --color-paper-800: #5e5e5a; /* disabled only; not body text */
+
+  /* Borders and structure */
+  --color-line-subtle: #202020;
+  --color-line-default: #2a2a2a;
+  --color-line-strong: #3a3a38;
+  --color-line-inverse: #71716c;
+
+  /* The only chromatic accent */
+  --color-red-700: #8f171c; /* pressed / dark fill */
+  --color-red-600: #b32027; /* accessible solid CTA fill */
+  --color-red-500: #e31b23; /* brand node, large graphics only */
+  --color-red-400: #ff4d55; /* text/link/focus on black */
+  --color-red-alpha-16: rgb(227 27 35 / 16%);
+  --color-red-alpha-08: rgb(227 27 35 / 8%);
+
+  /* Semantic aliases */
+  --bg-canvas: var(--color-ink-950);
+  --bg-section: var(--color-ink-900);
+  --bg-surface: var(--color-ink-800);
+  --bg-surface-hover: var(--color-ink-750);
+  --text-primary: var(--color-paper-100);
+  --text-secondary: var(--color-paper-500);
+  --text-muted: var(--color-paper-650);
+  --text-disabled: var(--color-paper-800);
+  --border-subtle: var(--color-line-subtle);
+  --border-default: var(--color-line-default);
+  --border-strong: var(--color-line-strong);
+  --accent: var(--color-red-500);
+  --accent-readable: var(--color-red-400);
+  --action-fill: var(--color-red-600);
+  --action-fill-hover: var(--color-red-500);
+  --action-fill-pressed: var(--color-red-700);
+  --focus-ring: var(--color-red-400);
+  --danger: var(--color-red-400);
+
+  /* Typography — families */
+  --font-sans: "Alexandria", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* Typography — scale */
+  --text-hero: clamp(3.25rem, 8vw, 8.5rem);
+  --text-display: clamp(2.5rem, 5.4vw, 5.5rem);
+  --text-h1: clamp(2.25rem, 4vw, 4.5rem);
+  --text-h2: clamp(1.75rem, 2.7vw, 3.25rem);
+  --text-h3: clamp(1.375rem, 1.7vw, 2rem);
+  --text-lead: clamp(1.125rem, 1.35vw, 1.375rem);
+  --text-body: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+
+  /* Layout */
+  --container-reading: 46rem;
+  --container-content: 76rem;
+  --container-wide: 92rem;
+  --container-admin: 100rem;
+  --gutter: clamp(1rem, 3vw, 3rem);
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
+
+  /* Radius, borders, shadows */
+  --radius-none: 0;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-pill: 999px;
+
+  --border-hairline: 1px;
+  --border-emphasis: 2px;
+
+  --shadow-lift: 0 12px 36px rgb(0 0 0 / 34%);
+  --shadow-modal: 0 24px 80px rgb(0 0 0 / 60%);
+  --shadow-focus: 0 0 0 3px rgb(255 77 85 / 42%);
+
+  /* Z-index */
+  --z-base: 0;
+  --z-canvas: 10;
+  --z-content: 20;
+  --z-sticky: 40;
+  --z-header: 50;
+  --z-dropdown: 70;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+  --z-debug: 999;
+
+  /* Breakpoints (used in JS via window.matchMedia) */
+  --bp-sm: 30rem;
+  --bp-md: 48rem;
+  --bp-lg: 64rem;
+  --bp-xl: 80rem;
+  --bp-2xl: 96rem;
+
+  /* Motion */
+  --motion-instant: 80ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 360ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Tap targets (admin slightly tighter) */
+  --tap-public: 48px;
+  --tap-admin: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms;
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}

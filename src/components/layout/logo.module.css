@@ -1,0 +1,39 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+}
+
+.mark {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.wordmark {
+  font-family: var(--font-sans);
+}
+
+.sm {
+  font-size: var(--text-small);
+}
+.sm .mark {
+  width: 10px;
+  height: 10px;
+}
+.md {
+  font-size: var(--text-body);
+}
+.lg {
+  font-size: var(--text-body-lg);
+}
+.lg .mark {
+  width: 16px;
+  height: 16px;
+}
