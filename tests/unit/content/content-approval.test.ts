@@ -69,10 +69,28 @@ describe("getContentApproval", () => {
     expect(approval.identity.heroSubtitle.value).toBe("اصنع المستقبل بخطوات واضحه");
   });
 
-  it("exposes the portrait as PENDING with the source asset path", () => {
+  it("exposes the approved portrait and its public asset", () => {
     const approval = getContentApproval();
-    expect(approval.portrait.approved).toBe(false);
+    expect(approval.portrait.approved).toBe(true);
     expect(approval.portrait.assetPath).toContain("portrait-source.jpg");
+    expect(approval.portrait.publicPath).toBe("/portrait.webp");
+  });
+
+  it("exposes approved CTAs and privacy copy", () => {
+    const approval = getContentApproval();
+    expect(approval.cta.primary).toEqual({
+      label: "تواصل معي",
+      href: "/contact",
+      status: "APPROVED",
+    });
+    expect(approval.cta.secondary).toEqual({
+      label: "اقرأ الرحلة",
+      href: "/about",
+      status: "APPROVED",
+    });
+    expect(approval.privacyCopy.status).toBe("APPROVED");
+    expect(approval.privacyCopy.value).toContain("12 شهرًا");
+    expect(approval.privacyCopy.value).toContain("sarefcomohammed@gmail.com");
   });
 
   it("lists every social link that has an APPROVED row", () => {

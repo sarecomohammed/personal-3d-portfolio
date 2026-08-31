@@ -6,7 +6,6 @@ import { tagsForExperience, tagsForPublishedPost, tagsForSiteSettings, tagsForUp
 import { revalidateTags, revalidateRoute } from "@/server/cache/revalidation";
 import {
   type ClaimedJob,
-  type EnqueueRevalidationInput,
   claimNextBatch,
   countJobsByStatus,
   enqueueRevalidation,

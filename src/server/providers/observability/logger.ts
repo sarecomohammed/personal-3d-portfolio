@@ -60,7 +60,6 @@ class ConsoleSink implements LogSink {
     } else if (typeof process !== "undefined" && process.stderr) {
       process.stderr.write(line + "\n");
     } else if (typeof console !== "undefined") {
-      // eslint-disable-next-line no-console
       console.log(line);
     }
   }

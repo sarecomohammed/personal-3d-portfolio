@@ -16,10 +16,13 @@ describe("getSiteContent", () => {
     expect(site.locale).toBe("en");
   });
 
-  it("marks the portrait as not-approved and provides a placeholder", () => {
+  it("exposes the approved portrait, CTAs, and privacy copy", () => {
     const site = getSiteContent();
-    expect(site.portraitApproved).toBe(false);
-    expect(site.portraitPlaceholder).toMatch(/Portrait awaiting approval/);
+    expect(site.portraitApproved).toBe(true);
+    expect(site.portraitSrc).toBe("/portrait.webp");
+    expect(site.ctaPrimary).toEqual({ label: "تواصل معي", href: "/contact" });
+    expect(site.ctaSecondary).toEqual({ label: "اقرأ الرحلة", href: "/about" });
+    expect(site.privacyCopy).toContain("12 شهرًا");
   });
 
   it("lists cleaned social links only (no utm_*, no igsi)", () => {

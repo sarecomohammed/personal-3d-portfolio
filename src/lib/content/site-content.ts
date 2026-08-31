@@ -46,7 +46,11 @@ export const siteContentSchema = z.object({
   ),
   /** PENDING portrait — never render the asset, only the placeholder. */
   portraitApproved: z.boolean(),
+  portraitSrc: z.string(),
   portraitPlaceholder: z.string(),
+  ctaPrimary: z.object({ label: z.string(), href: z.string() }),
+  ctaSecondary: z.object({ label: z.string(), href: z.string() }),
+  privacyCopy: z.string(),
   /** Date for the temporary experience badge. */
   experienceBadge: z.string(),
   /** Fields that the UI must surface as a placeholder with a badge. */
@@ -112,7 +116,17 @@ export function getSiteContent(): SiteContent {
     locale: "en",
     socialLinks,
     portraitApproved: approval.portrait.approved,
+    portraitSrc: approval.portrait.publicPath,
     portraitPlaceholder: "Portrait awaiting approval",
+    ctaPrimary: {
+      label: approval.cta.primary.label,
+      href: approval.cta.primary.href,
+    },
+    ctaSecondary: {
+      label: approval.cta.secondary.label,
+      href: approval.cta.secondary.href,
+    },
+    privacyCopy: approval.privacyCopy.value,
     experienceBadge: "Temporary values",
     pendingFields: approval.pendingFields.map((f) => ({
       key: f.key,

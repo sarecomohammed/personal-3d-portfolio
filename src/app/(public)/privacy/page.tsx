@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { AwaitingApprovalBadge } from "@/components/layout/AwaitingApprovalBadge";
+import { site } from "@/lib/content/site-content";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,40 +19,48 @@ export const metadata: Metadata = buildPageMetadata({
  * pending.
  */
 export default function PrivacyPage() {
+  const copyPending = site.pendingFields.some((field) => field.key === "privacyCopy");
+
   return (
     <PageShell
       title="Privacy"
-      lede="The privacy policy below is a placeholder skeleton. The real copy replaces this once the owner approves the published policy."
+      lede="How this website handles contact messages and first-party analytics."
       width="reading"
       asArticle
     >
-      <p className="page-stack">
-        <AwaitingApprovalBadge
-          label="Privacy page copy — awaiting approval"
-          tone="section"
-        />
-      </p>
+      {copyPending ? (
+        <p className="page-stack">
+          <AwaitingApprovalBadge
+            label="Privacy page copy — awaiting approval"
+            tone="section"
+          />
+        </p>
+      ) : (
+        <section aria-labelledby="privacy-approved-copy" dir="rtl" lang="ar">
+          <h2 id="privacy-approved-copy">سياسة الخصوصية</h2>
+          <p>{site.privacyCopy}</p>
+        </section>
+      )}
       <section aria-labelledby="privacy-collected">
         <h2 id="privacy-collected">What is collected</h2>
         <p>
-          Awaiting approval — final list of categories. Planned scope:
-          aggregate page views (no cookies), contact form submissions
-          (stored before any email), and admin auth events.
+          Contact messages you submit and limited first-party page-view analytics.
+          Contact messages are retained for 12 months, then removed according to
+          the approved retention policy.
         </p>
       </section>
       <section aria-labelledby="privacy-not-collected">
         <h2 id="privacy-not-collected">What is not collected</h2>
         <p>
-          No third-party analytics, no advertising identifiers, no fingerprint
-          hashes, no cross-site tracking.
+          No advertising identifiers, no fingerprinting, no cross-site tracking,
+          and no permanent IP-address storage.
         </p>
       </section>
       <section aria-labelledby="privacy-rights">
         <h2 id="privacy-rights">Your rights</h2>
         <p>
-          Awaiting approval — process for requesting export or removal of
-          personal data (contact messages, account email). To be documented
-          alongside the storage provider approval.
+          Request deletion of your contact data by emailing
+          {" "}<a href="mailto:sarefcomohammed@gmail.com">sarefcomohammed@gmail.com</a>.
         </p>
       </section>
     </PageShell>

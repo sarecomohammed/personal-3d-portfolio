@@ -67,8 +67,26 @@ export interface Identity {
 export interface Portrait {
   /** Whether محمد has approved displaying the portrait in the hero. */
   approved: boolean;
-  /** Path to the source asset (resolved at build). */
+  /** Path to the preserved approval source asset. */
   assetPath: string;
+  /** Optimized public web asset rendered by the site. */
+  publicPath: string;
+}
+
+export interface ActionLink {
+  label: string;
+  href: string;
+  status: ApprovalStatus;
+}
+
+export interface CallToActions {
+  primary: ActionLink;
+  secondary: ActionLink;
+}
+
+export interface ApprovedText {
+  value: string;
+  status: ApprovalStatus;
 }
 
 export interface TemporaryExperience {
@@ -111,6 +129,8 @@ export interface ContentApproval {
   identity: Identity;
   contact: ContactInfo;
   portrait: Portrait;
+  cta: CallToActions;
+  privacyCopy: ApprovedText;
   social: SocialLink[];
   /** Experiences whose dates are flagged "مؤقت" — render with badge. */
   temporaryExperiences: TemporaryExperience[];
@@ -239,6 +259,26 @@ function labelToValue<T>(
   return { value: fallback, status: row.status };
 }
 
+function parseApprovedCta(
+  rows: ApprovalRow[],
+  labelStartsWith: string,
+): ActionLink {
+  const row = rows.find((item) => item.label.startsWith(labelStartsWith));
+  if (!row || row.status !== "APPROVED") {
+    return { label: "Awaiting approval", href: "#", status: row?.status ?? "PENDING" };
+  }
+  const match = row.value.match(/`([^`]+)`\s*→\s*`([^`]+)`/u);
+  if (!match?.[1] || !match[2]) {
+    return { label: "Awaiting approval", href: "#", status: "PENDING" };
+  }
+  return { label: match[1].trim(), href: match[2].trim(), status: "APPROVED" };
+}
+
+function stripApprovalQuotes(value: string): string {
+  const trimmed = value.trim();
+  return trimmed.replace(/^"|"$/gu, "");
+}
+
 /* -------------------------------------------------------------------------- */
 /* Experience table                                                           */
 /* -------------------------------------------------------------------------- */
@@ -349,12 +389,24 @@ export function parseContentApproval(cwd: string = process.cwd()): ContentApprov
   const instagram = labelToValue(rows, "Instagram", "");
   const x = labelToValue(rows, "X", "");
   const whatsapp = labelToValue(rows, "WhatsApp", "");
+  const cta: CallToActions = {
+    primary: parseApprovedCta(rows, "CTA الأساسي"),
+    secondary: parseApprovedCta(rows, "CTA الثانوي"),
+  };
+  const privacyRow = rows.find((row) => row.label.startsWith("Privacy Page copy"));
+  const privacyCopy: ApprovedText = {
+    value:
+      privacyRow?.status === "APPROVED"
+        ? stripApprovalQuotes(privacyRow.value)
+        : "Awaiting approval",
+    status: privacyRow?.status ?? "PENDING",
+  };
 
-  // Portrait: PENDING by policy until محمد explicitly approves.
   const portraitRow = rows.find((r) => r.label.startsWith("الصورة"));
   const portrait: Portrait = {
-    approved: false,
+    approved: portraitRow?.status === "APPROVED",
     assetPath: portraitRow?.value || "docs/approvals/assets/portrait-source.jpg",
+    publicPath: "/portrait.webp",
   };
 
   const socialRaw: Array<{ platform: SocialLink["platform"]; value: string; status: ApprovalStatus; label: string }> = [
@@ -481,6 +533,8 @@ export function parseContentApproval(cwd: string = process.cwd()): ContentApprov
     identity,
     contact,
     portrait,
+    cta,
+    privacyCopy,
     social,
     temporaryExperiences,
     pendingFields: dedupedPending,

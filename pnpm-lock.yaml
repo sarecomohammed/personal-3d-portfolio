@@ -11,6 +11,9 @@ importers:
       '@prisma/adapter-pg':
         specifier: 7.10.0
         version: 7.10.0
+      '@prisma/client':
+        specifier: 7.10.0
+        version: 7.10.0(prisma@7.10.0(@types/react-dom@19.2.0(@types/react@19.2.0))(@types/react@19.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.7.3))(typescript@5.7.3)
       next:
         specifier: 15.5.24
         version: 15.5.24(@babel/core@7.29.7(supports-color@7.2.0))(@playwright/test@1.49.1)(@types/node@22.10.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -36,9 +39,6 @@ importers:
       '@playwright/test':
         specifier: 1.49.1
         version: 1.49.1
-      '@prisma/client':
-        specifier: 7.10.0
-        version: 7.10.0(prisma@7.10.0(@types/react-dom@19.2.0(@types/react@19.2.0))(@types/react@19.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.7.3))(typescript@5.7.3)
       '@prisma/config':
         specifier: 7.10.0
         version: 7.10.0

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import {
@@ -48,27 +49,33 @@ export default function HomePage() {
             </div>
           ) : null}
           <div className={styles.heroActions}>
-            <Link href="/experience" className={styles.heroPrimary}>
-              Explore the journey
+            <Link href={site.ctaPrimary.href} className={styles.heroPrimary}>
+              {site.ctaPrimary.label}
             </Link>
-            <Link href="/projects" className={styles.heroSecondary}>
-              View projects
+            <Link href={site.ctaSecondary.href} className={styles.heroSecondary}>
+              {site.ctaSecondary.label}
             </Link>
           </div>
         </div>
-        <div className={styles.heroVisual} aria-hidden={!portraitPending}>
+        <div className={styles.heroVisual}>
           {portraitPending ? (
             <div className={styles.posterWrap}>
-              <span className={styles.poster}>
-                {site.portraitPlaceholder}
-              </span>
+              <span className={styles.poster}>{site.portraitPlaceholder}</span>
               <AwaitingApprovalBadge
                 label="Portrait — awaiting approval"
                 tone="muted"
               />
             </div>
           ) : (
-            <span className={styles.poster}>Portrait</span>
+            <Image
+              src={site.portraitSrc}
+              alt="Mohammed AL-adeeb"
+              width={640}
+              height={640}
+              priority
+              className={styles.portrait}
+              sizes="(min-width: 64rem) 42vw, 88vw"
+            />
           )}
         </div>
       </section>
@@ -148,12 +155,12 @@ export default function HomePage() {
           {heroSubtitle}
         </p>
         <div className={styles.closingActions}>
-          <Button>
-            <Link href="/contact">Get in touch</Link>
-          </Button>
-          <Button variant="secondary">
-            <Link href="/blog">Read the writing</Link>
-          </Button>
+          <Link href={site.ctaPrimary.href} className={styles.heroPrimary}>
+            {site.ctaPrimary.label}
+          </Link>
+          <Link href={site.ctaSecondary.href} className={styles.heroSecondary}>
+            {site.ctaSecondary.label}
+          </Link>
         </div>
       </section>
     </>
