@@ -102,12 +102,12 @@ describe("getContentApproval", () => {
   it("surfaces the PENDING fields as placeholders", () => {
     const approval = getContentApproval();
     const keys = approval.pendingFields.map((f) => f.key);
-    expect(keys).toContain("portraitDesign");
+    // APPROVED on 2026-08-31: portrait, ctaPrimary, ctaSecondary, privacyCopy, portraitDesign
     expect(keys).toContain("youtube");
-    expect(keys).toContain("ctaPrimary");
-    expect(keys).toContain("ctaSecondary");
     expect(keys).toContain("chapterText");
     expect(keys).toContain("projectsList");
-    expect(keys).toContain("privacyCopy");
+    expect(keys).not.toContain("portraitDesign");
+    expect(keys).not.toContain("ctaPrimary");
+    expect(keys).not.toContain("privacyCopy");
   });
 });

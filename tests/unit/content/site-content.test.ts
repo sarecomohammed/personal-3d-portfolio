@@ -46,7 +46,11 @@ describe("getSiteContent", () => {
     const site = getSiteContent();
     const keys = site.pendingFields.map((f) => f.key);
     expect(keys).toContain("youtube");
-    expect(keys).toContain("ctaPrimary");
-    expect(keys).toContain("portraitDesign");
+    expect(keys).toContain("chapterText");
+    expect(keys).toContain("projectsList");
+    // APPROVED: ctaPrimary, portraitDesign, privacyCopy
+    expect(keys).not.toContain("ctaPrimary");
+    expect(keys).not.toContain("portraitDesign");
+    expect(keys).not.toContain("privacyCopy");
   });
 });
