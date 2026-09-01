@@ -35,7 +35,12 @@ export const CSP_DIRECTIVES = {
   production: {
     "default-src": ["'self'"],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "script-src": ["'self'"],
+    // Next.js App Router ships 20+ inline scripts (RSC payload self.__next_f,
+    // hydration bootstrap). Without 'unsafe-inline' the server-rendered HTML
+    // paints and then React hydration fails and blanks the page. A strict
+    // nonce-based policy replaces this once the proxy-level nonce plumbing
+    // lands with the auth milestone.
+    "script-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:"],
     "font-src": ["'self'", "data:"],
     "connect-src": ["'self'"],

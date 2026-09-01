@@ -48,7 +48,7 @@ describe("buildSecurityHeaders", () => {
     expect(csp).toMatch(/form-action 'self'/);
   });
 
-  it("never includes unsafe-inline or unsafe-eval in production script-src", () => {
+  it("forbids unsafe-eval but allows unsafe-inline for Next.js RSC inline scripts", () => {
     const csp =
       buildSecurityHeaders({ environment: "production" })[
         "Content-Security-Policy"
@@ -57,7 +57,10 @@ describe("buildSecurityHeaders", () => {
       .split(";")
       .map((s) => s.trim())
       .find((s) => s.startsWith("script-src"))!;
-    expect(scriptSrc).not.toMatch(/unsafe-inline/);
+    // Next.js App Router hydration requires inline scripts (self.__next_f).
+    // A nonce-based policy replaces unsafe-inline with the auth milestone.
+    expect(scriptSrc).toMatch(/'self'/);
+    expect(scriptSrc).toMatch(/'unsafe-inline'/);
     expect(scriptSrc).not.toMatch(/unsafe-eval/);
   });
 
