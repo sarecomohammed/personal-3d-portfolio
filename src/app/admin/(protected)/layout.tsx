@@ -10,9 +10,11 @@
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { Topbar } from "@/components/admin/Topbar";
 import { buildAdminMetadata } from "@/lib/seo/metadata";
+import { getAdminSession } from "@/lib/auth/session";
 import styles from "./layout.module.css";
 
 export const metadata: Metadata = buildAdminMetadata({
@@ -27,7 +29,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function AdminProtectedLayout({ children }: { children: ReactNode }) {
+export default async function AdminProtectedLayout({ children }: { children: ReactNode }) {
+  const session = await getAdminSession();
+  if (!session) {
+    redirect("/admin/login");
+  }
   return (
     <div className={styles.shell}>
       <a href="#main-content" className={styles.skipLink}>
